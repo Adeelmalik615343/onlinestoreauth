@@ -50,6 +50,11 @@ async function loadUserOrders() {
     const orders = await res.json();
     const userOrders = orders.filter(o => o.email === user.email);
     const ordersTable = document.getElementById("ordersTable").querySelector("tbody");
+    const emptyMessage = document.getElementById("emptyMessage");
+    let completedCount = 0;
+    let pendingCount = 0;
+    let totalSpent = 0;
+
     ordersTable.innerHTML = "";
     userOrders.forEach(o => {
       const productsList = o.products.map(p => `${p.name} (x${p.quantity || 1})`).join(", ");
@@ -58,13 +63,25 @@ async function loadUserOrders() {
       ordersTable.innerHTML += `
         <tr>
           <td>${o.trackingId}</td>
-          <td>${o.status}</td>
           <td>${productsList}</td>
           <td>$${total.toFixed(2)}</td>
           <td>${date}</td>
+          <td>${o.status}</td>
+          <td><a href="/track" class="btn btn-sm btn-outline-primary">Track</a></td>
         </tr>
       `;
+
+      if (o.status === "Delivered") completedCount += 1;
+      if (o.status === "Pending") pendingCount += 1;
+      totalSpent += total;
     });
+
+    document.getElementById("totalOrders").textContent = userOrders.length;
+    document.getElementById("completedOrders").textContent = completedCount;
+    document.getElementById("pendingOrders").textContent = pendingCount;
+    document.getElementById("totalSpent").textContent = totalSpent.toFixed(2);
+
+    emptyMessage.style.display = userOrders.length ? "none" : "block";
   } catch (error) {
     console.error("Error loading orders:", error);
   }

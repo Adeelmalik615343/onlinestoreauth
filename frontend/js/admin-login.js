@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if(data.success){
         loginMessage.innerHTML = `<p class="text-success">${data.message}</p>`;
+        localStorage.setItem('adminLoggedIn', 'true');
         // Redirect to admin panel after login
         setTimeout(() => {
           window.location.href = "/admin";

@@ -19,10 +19,37 @@ const getOrders = async (req, res) => {
   }
 };
 
+// Create Stripe PaymentIntent for card checkout
+const createPaymentIntent = async (req, res) => {
+  try {
+    const { amount, currency = 'usd', metadata } = req.body;
+
+    if (!process.env.STRIPE_SECRET_KEY) {
+      return res.status(400).json({ success: false, message: "Stripe is not configured" });
+    }
+
+    if (!amount || amount <= 0) {
+      return res.status(400).json({ success: false, message: "Invalid payment amount" });
+    }
+
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: Math.round(amount),
+      currency,
+      payment_method_types: ['card'],
+      metadata: metadata || {}
+    });
+
+    res.json({ success: true, clientSecret: paymentIntent.client_secret });
+  } catch (error) {
+    console.error('Create PaymentIntent failed:', error);
+    res.status(500).json({ success: false, message: 'Failed to create payment intent' });
+  }
+};
+
 // Add new order
 const addOrder = async (req, res) => {
   try {
-    const { name, email, address, products, paymentMethod, cardDetails, latitude, longitude } = req.body;
+    const { name, email, address, products, paymentMethod, paymentIntentId, latitude, longitude } = req.body;
 
     if (!name || !email || !address || !products.length || !paymentMethod) {
       return res.status(400).json({ success: false, message: "All fields are required" });
@@ -37,29 +64,42 @@ const addOrder = async (req, res) => {
 
     const total = formattedProducts.reduce((sum, p) => sum + (p.price * p.quantity), 0);
 
-    // Process payment if Card
+    let paymentDetails = null;
+
     if (paymentMethod === "Card") {
+      if (!process.env.STRIPE_SECRET_KEY) {
+        return res.status(400).json({ success: false, message: "Card payment not configured" });
+      }
+
+      if (!paymentIntentId) {
+        return res.status(400).json({ success: false, message: "Payment intent ID is required for card payments" });
+      }
+
       try {
-        const token = await stripe.tokens.create({
-          card: {
-            number: cardDetails.number.replace(/\s/g, ''),
-            exp_month: parseInt(cardDetails.expiry.split('/')[0]),
-            exp_year: parseInt(cardDetails.expiry.split('/')[1]),
-            cvc: cardDetails.cvc
-          }
-        });
+        const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
 
-        const charge = await stripe.charges.create({
-          amount: Math.round(total * 100), // in cents
-          currency: 'usd',
-          source: token.id,
-          description: `Order ${generateTrackingId()}`
-        });
+        if (!paymentIntent || !['succeeded', 'requires_capture'].includes(paymentIntent.status)) {
+          return res.status(400).json({ success: false, message: "Payment has not been completed successfully" });
+        }
 
-        // Payment successful
+        const expectedAmount = Math.round(total * 100);
+        const receivedAmount = paymentIntent.amount_received || paymentIntent.amount;
+
+        if (receivedAmount !== expectedAmount) {
+          return res.status(400).json({ success: false, message: "Payment amount does not match order total" });
+        }
+
+        const charge = paymentIntent.charges?.data?.[0];
+        const card = charge?.payment_method_details?.card;
+
+        paymentDetails = {
+          last4: card?.last4 || 'XXXX',
+          brand: card?.brand || 'unknown',
+          paymentIntentId: paymentIntent.id
+        };
       } catch (error) {
-        console.error('Payment failed:', error);
-        return res.status(400).json({ success: false, message: "Payment failed: " + error.message });
+        console.error('Validate payment failed:', error);
+        return res.status(400).json({ success: false, message: `Payment validation failed: ${error.message || 'unknown error'}` });
       }
     }
 
@@ -69,8 +109,7 @@ const addOrder = async (req, res) => {
       address,
       products: formattedProducts,
       paymentMethod,
-      cardDetails: paymentMethod === "Card" ? { ...cardDetails, number: '****' + cardDetails.number.slice(-4) } : null,
-
+      cardDetails: paymentDetails,
       trackingId: generateTrackingId(),
       status: "Pending"
     });
@@ -215,4 +254,4 @@ const updateLocation = async (req, res) => {
   }
 };
 
-module.exports = { getOrders, addOrder, trackOrder, updateOrder, deleteOrder, updateLocation };
+module.exports = { getOrders, createPaymentIntent, addOrder, trackOrder, updateOrder, deleteOrder, updateLocation };

@@ -3,12 +3,16 @@ const router = express.Router();
 
 const { 
   getOrders, 
+  createPaymentIntent,
   addOrder, 
   trackOrder, 
   updateOrder,   // 🔥 NEW
   deleteOrder,   // 🔥 NEW
   updateLocation   // 🔥 NEW
 } = require("../controllers/orderController");
+
+// Create Stripe payment intent for card checkout
+router.post("/create-payment-intent", createPaymentIntent);
 
 // Get all orders (admin)
 router.get("/", getOrders);

@@ -52,7 +52,7 @@ async function seedData() {
           }
         ],
         paymentMethod: "Card",
-        cardDetails: { number: "****1234" },
+        cardDetails: { last4: "1234", brand: "visa", paymentIntentId: "pi_test_sample" },
         trackingId: "ORD123456",
         status: "Pending"
       };

@@ -22,12 +22,22 @@ app.use(express.urlencoded({ extended: true }));
 // Serve static files
 app.use(express.static(path.join(__dirname, "frontend")));
 app.use(express.static(path.join(__dirname, "public")));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // API Routes
 app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+
+// Stripe publishable key endpoint
+app.get("/api/stripe-key", (req, res) => {
+  const key = process.env.STRIPE_PUBLISHABLE_KEY;
+  if (!key) {
+    return res.status(500).json({ success: false, message: "Stripe publishable key is not configured" });
+  }
+  res.json({ success: true, publishableKey: key });
+});
 
 // Health check
 app.get("/api/health", (req, res) => {
@@ -90,19 +100,34 @@ function validateEnv() {
   }
 }
 
-async function startServer() {
+async function connectDatabase() {
+  if (!process.env.MONGO_URI) {
+    console.warn("MongoDB not connected: MONGO_URI is missing");
+    return;
+  }
+
+  try {
+    await mongoose.connect(process.env.MONGO_URI, {
+      serverSelectionTimeoutMS: 5000
+    });
+    console.log("MongoDB Connected");
+  } catch (error) {
+    console.error("MongoDB connection failed:", error.message);
+  }
+}
+
+function startServer() {
   try {
     validateEnv();
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log("MongoDB Connected");
-
-    app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
-    });
   } catch (error) {
-    console.error("Failed to start server:", error.message);
-    process.exit(1);
+    console.warn(error.message);
   }
+
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+
+  connectDatabase();
 }
 
 startServer();

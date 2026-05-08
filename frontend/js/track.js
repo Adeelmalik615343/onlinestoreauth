@@ -34,7 +34,7 @@ async function trackOrder(){
     if(data.status === "Delivered") statusColor = "success";
 
     result.innerHTML = `
-      <div class="card track-card p-3 p-sm-4 shadow-sm border-0">
+      <div class="card p-4 shadow-sm">
         <h5>Status: 
           <span class="badge bg-${statusColor}">
             ${data.status}
@@ -49,8 +49,8 @@ async function trackOrder(){
 
         <h6>Products:</h6>
         ${data.products.map(p => `
-          <div class="order-product-row mb-2">
-            <img src="${p.image}" class="order-product-thumb" alt="${p.name}">
+          <div class="d-flex align-items-center mb-2">
+            <img src="${p.image}" width="50" class="me-2" alt="${p.name}">
             <span>${p.name} (x${p.quantity || 1})</span>
           </div>
         `).join("")}
@@ -121,9 +121,3 @@ async function trackOrder(){
     document.getElementById('map').style.display = 'none';
   }
 }
-
-// 🔥 AUTO REFRESH (LIVE FEEL)
-setInterval(() => {
-  const id = document.getElementById("trackingId").value.trim();
-  if(id) trackOrder();
-}, 5000);

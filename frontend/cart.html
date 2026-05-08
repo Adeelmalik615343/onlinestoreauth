@@ -3,109 +3,205 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cart - My Store</title>
+  <title>Shopping Cart</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 </head>
 <body>
-  <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+
+<!-- Modern Navbar -->
+<nav class="navbar navbar-expand-lg sticky-top">
   <div class="container">
+    <a class="navbar-brand fw-bold" href="/">
+      <i class="fas fa-shopping-bag"></i> ShopHub
+    </a>
 
-  <a class="navbar-brand fw-bold" href="/">
-    <i class="fas fa-store"></i> My Store
-  </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false">
+      <span class="navbar-toggler-icon"></span>
+    </button>
 
-  <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-  <i class="fas fa-bars navbar-toggler-icon-custom"></i>
-  </button>
-
-  <div class="collapse navbar-collapse" id="navbarNav">
-
-  <ul class="navbar-nav me-auto">
-    <li class="nav-item">
-      <a class="nav-link" href="/"><i class="fas fa-home"></i> Home</a>
-    </li>
-  </ul>
-
-  <ul class="navbar-nav ms-auto align-items-center">
-    <li class="nav-item">
-      <a class="nav-link active" href="cart.html">
-        <i class="fas fa-shopping-cart"></i> Cart <span id="cartCount" class="badge bg-warning text-dark">0</span>
-      </a>
-    </li>
-    <li class="nav-item dropdown">
-      <a class="nav-link dropdown-toggle" href="#" id="accountDropdown" role="button" data-bs-toggle="dropdown">
-        <i class="fas fa-user"></i> Account
-      </a>
-      <ul class="dropdown-menu">
-        <li><a class="dropdown-item" href="user-login.html">Login</a></li>
-        <li><a class="dropdown-item" href="user-signup.html">Sign Up</a></li>
-        <li><hr class="dropdown-divider"></li>
-        <li><a class="dropdown-item" href="user-dashboard.html">Dashboard</a></li>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="/" style="color: var(--dark) !important;">
+            <i class="fas fa-home"></i> Home
+          </a>
+        </li>
       </ul>
-    </li>
-  </ul>
 
-  </div>
-  </div>
-  </nav>
-
-  <!-- Cart Section -->
-  <div class="container my-5">
-    <h2 class="text-center mb-4">Your Cart</h2>
-    <div id="cartContainer">
-      <div class="table-responsive">
-        <table class="table table-bordered">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Price</th>
-              <th>Qty</th>
-              <th>Remove</th>
-            </tr>
-          </thead>
-          <tbody id="cartItems">
-            <!-- Cart items will be loaded here via JS -->
-          </tbody>
-        </table>
-      </div>
-      <h4>Total: $<span id="cartTotal">0</span></h4>
-      <a href="checkout.html" class="btn btn-success mt-3">Proceed to Checkout</a>
+      <ul class="navbar-nav ms-auto align-items-center">
+        <li class="nav-item">
+          <a class="nav-link active" href="cart.html" style="color: var(--dark) !important;">
+            <i class="fas fa-shopping-cart"></i> Cart <span id="cartCount" class="badge bg-danger">0</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="user-signup.html" style="color: var(--dark) !important;">
+            <i class="fas fa-user-plus"></i> Sign Up
+          </a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" id="accountDropdown" role="button" data-bs-toggle="dropdown" style="color: var(--dark) !important;">
+            <i class="fas fa-user-circle"></i> Account
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="user-login.html"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+            <li><a class="dropdown-item" href="user-signup.html"><i class="fas fa-user-plus"></i> Sign Up</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="user-dashboard.html"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+          </ul>
+        </li>
+      </ul>
     </div>
   </div>
+</nav>
 
-  <script src="js/cart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script>
-    AOS.init();
-    
-    // Update cart count
-    function updateCartCount() {
-      let cart = JSON.parse(localStorage.getItem("cart")) || [];
-      const cartCount = document.getElementById("cartCount");
-      if (cartCount) {
-        cartCount.textContent = cart.length;
-      }
+<!-- Breadcrumb -->
+<div style="background: white; padding: 15px 0; border-bottom: 1px solid #e5e7eb;">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Shopping Cart</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<!-- Cart Section -->
+<section class="py-5">
+  <div class="container">
+    <h2 class="mb-4" data-aos="fade-up">
+      <i class="fas fa-shopping-cart"></i> Your Shopping Cart
+    </h2>
+
+    <div class="row g-4">
+      <!-- Cart Items -->
+      <div class="col-lg-8" data-aos="fade-up" data-aos-delay="0">
+        <div id="cartContainer" class="cart-container">
+          <div class="text-center py-5">
+            <i class="fas fa-inbox" style="font-size: 3rem; color: #d1d5db;"></i>
+            <p class="text-muted mt-3">Your cart is empty</p>
+            <a href="/" class="btn btn-primary mt-3">Continue Shopping</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cart Summary -->
+      <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="cart-summary">
+          <h5 class="fw-bold mb-4">
+            <i class="fas fa-calculator"></i> Order Summary
+          </h5>
+
+          <div class="summary-row">
+            <span>Subtotal:</span>
+            <span>$<span id="subtotal">0</span></span>
+          </div>
+
+          <div class="summary-row">
+            <span>Shipping:</span>
+            <span>$<span id="shipping">0</span></span>
+          </div>
+
+          <div class="summary-row">
+            <span>Tax (10%):</span>
+            <span>$<span id="tax">0</span></span>
+          </div>
+
+          <div class="summary-row total">
+            <span>Total:</span>
+            <span>$<span id="cartTotal">0</span></span>
+          </div>
+
+          <a href="checkout.html" class="btn btn-primary w-100 mt-4 btn-lg">
+            <i class="fas fa-lock"></i> Proceed to Checkout
+          </a>
+
+          <a href="/" class="btn btn-secondary w-100 mt-3">
+            <i class="fas fa-arrow-left"></i> Continue Shopping
+          </a>
+
+          <div style="background: rgba(99, 102, 241, 0.1); border-radius: 10px; padding: 15px; margin-top: 20px; color: #4f46e5; font-size: 0.9rem;">
+            <i class="fas fa-lock"></i> Secure checkout powered by Stripe
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="row">
+        <div class="col-md-3 mb-4">
+          <div class="footer-section">
+            <h5>About Us</h5>
+            <p>Your ultimate destination for quality shopping with premium customer service.</p>
+          </div>
+        </div>
+        <div class="col-md-3 mb-4">
+          <div class="footer-section">
+            <h5>Quick Links</h5>
+            <ul>
+              <li><a href="/">Home</a></li>
+              <li><a href="/#products">Products</a></li>
+              <li><a href="user-dashboard.html">My Orders</a></li>
+              <li><a href="user-login.html">Account</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-md-3 mb-4">
+          <div class="footer-section">
+            <h5>Customer Service</h5>
+            <ul>
+              <li><a href="#">Contact Us</a></li>
+              <li><a href="#">Shipping Info</a></li>
+              <li><a href="#">Returns</a></li>
+              <li><a href="#">FAQ</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-md-3 mb-4">
+          <div class="footer-section">
+            <h5>Connect With Us</h5>
+            <div style="display: flex; gap: 15px; font-size: 1.3rem;">
+              <a href="#" style="color: #e5e7eb;"><i class="fab fa-facebook"></i></a>
+              <a href="#" style="color: #e5e7eb;"><i class="fab fa-twitter"></i></a>
+              <a href="#" style="color: #e5e7eb;"><i class="fab fa-instagram"></i></a>
+              <a href="#" style="color: #e5e7eb;"><i class="fab fa-linkedin"></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 ShopHub. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/cart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/mobile-nav.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  AOS.init({ duration: 800, once: true });
+
+  function updateCartCount() {
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    const cartCount = document.getElementById("cartCount");
+    if (cartCount) {
+      cartCount.textContent = cart.length;
     }
-    updateCartCount();
-    
-    // Toggle burger to cross
-    const collapse = document.getElementById('navbarNav');
-    const togglerIcon = document.querySelector('.navbar-toggler-icon-custom');
-    if (collapse && togglerIcon) {
-      collapse.addEventListener('show.bs.collapse', () => {
-        togglerIcon.classList.remove('fa-bars');
-        togglerIcon.classList.add('fa-times');
-      });
-      collapse.addEventListener('hide.bs.collapse', () => {
-        togglerIcon.classList.add('fa-bars');
-        togglerIcon.classList.remove('fa-times');
-      });
-    }
-  </script>
+  }
+  updateCartCount();
+  window.addEventListener('storage', updateCartCount);
+</script>
+
 </body>
 </html>

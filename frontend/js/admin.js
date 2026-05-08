@@ -8,6 +8,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const submitBtn = document.getElementById("submitBtn");
   const cancelBtn = document.getElementById("cancelBtn");
 
+  let totalRevenue = 0;
+
   // Load Products
   async function loadProducts(){
     try {
@@ -38,9 +40,13 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll('.delete-btn').forEach(btn => {
         btn.addEventListener('click', (e) => deleteProduct(e.target.dataset.id));
       });
+
+      // Update stats
+      document.getElementById("totalProducts").textContent = products.length;
     } catch (err) {
       console.error('Error loading products:', err);
       productsTable.innerHTML = `<tr><td colspan="6" class="text-danger">Error loading products: ${err.message}</td></tr>`;
+      document.getElementById("totalProducts").textContent = "0";
     }
   }
 
@@ -53,10 +59,10 @@ document.addEventListener("DOMContentLoaded", () => {
       ordersTable.innerHTML = "";
       orders.forEach(o => {
         let paymentInfo = o.paymentMethod;
-        if(o.paymentMethod === "EasyPaisa"){
+        if (o.paymentMethod === "EasyPaisa") {
           paymentInfo += ` (Number: 03001234567)`;
-        } else if(o.paymentMethod === "Card" && o.cardDetails){
-          paymentInfo += ` (Card ending: ${o.cardDetails.number.slice(-4)})`;
+        } else if (o.paymentMethod === "Card" && o.cardDetails) {
+          paymentInfo += ` (Card ending: ${o.cardDetails.last4 || 'XXXX'})`;
         }
 
         const productsList = o.products.map(p => `${p.name} (x${p.quantity || 1})`).join(", ");
@@ -94,9 +100,16 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll('.delete-order-btn').forEach(btn => {
         btn.addEventListener('click', (e) => deleteOrder(e.target.dataset.id));
       });
+
+      // Update stats
+      document.getElementById("totalOrders").textContent = orders.length;
+      totalRevenue = orders.reduce((sum, o) => sum + o.products.reduce((pSum, p) => pSum + (p.price * (p.quantity || 1)), 0), 0);
+      document.getElementById("totalRevenue").textContent = totalRevenue.toFixed(2);
     } catch (err) {
       console.error('Error loading orders:', err);
       ordersTable.innerHTML = `<tr><td colspan="7" class="text-danger">Error loading orders: ${err.message}</td></tr>`;
+      document.getElementById("totalOrders").textContent = "0";
+      document.getElementById("totalRevenue").textContent = "0.00";
     }
   }
 
@@ -125,9 +138,13 @@ document.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll('.delete-user-btn').forEach(btn => {
         btn.addEventListener('click', (e) => deleteUser(e.target.dataset.id));
       });
+
+      // Update stats
+      document.getElementById("totalUsers").textContent = users.length;
     } catch (err) {
       console.error('Error loading users:', err);
       usersTable.innerHTML = `<tr><td colspan="4" class="text-danger">Error loading users: ${err.message}</td></tr>`;
+      document.getElementById("totalUsers").textContent = "0";
     }
   }
 
@@ -268,6 +285,12 @@ document.addEventListener("DOMContentLoaded", () => {
     submitBtn.textContent = 'Add Product';
     cancelBtn.style.display = 'none';
     productMessage.innerHTML = '';
+  });
+
+  // Logout
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('adminLoggedIn');
+    window.location.href = '/admin-login.html';
   });
 
   loadProducts();

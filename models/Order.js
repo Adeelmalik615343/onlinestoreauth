@@ -21,9 +21,9 @@ const orderSchema = new mongoose.Schema({
   },
 
   cardDetails: {
-    number: String,
-    expiry: String,
-    cvc: String
+    last4: String,
+    brand: String,
+    paymentIntentId: String
   },
 
   // Tracking ID
