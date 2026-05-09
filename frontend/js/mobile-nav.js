@@ -1,5 +1,5 @@
 (function () {
-  const MOBILE_BREAKPOINT = 992;
+  const MOBILE_BREAKPOINT = 1200;
 
   function hideCollapse(collapse) {
     if (!collapse || !collapse.classList.contains("show")) {

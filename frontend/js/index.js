@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const fallbackImage = "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=900&q=80";
     const image = escapeHtml(product.image || product.imageUrl || fallbackImage);
     const price = Number(product.price) || 0;
-    const columnClass = featured ? "" : "col-xl-3 col-lg-4 col-md-6";
+    const columnClass = featured ? "" : "col-xl-3 col-lg-4 col-sm-6";
 
     return `
       <div class="${columnClass} product-item">
